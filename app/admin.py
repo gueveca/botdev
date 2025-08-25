@@ -1,0 +1,23 @@
+from aiogram import Router, F
+from aiogram.types import Message, CallbackQuery
+from aiogram.filters import Filter, Command
+from aiogram.fsm.context import FSMContext
+import app.states as st
+
+admin = Router()
+
+
+class Admin(Filter): # кастомный фильтр, для проверки на админа из списка админов, возвращает True 
+    async def __call__(self, message : Message):
+        return message.from_user.id in [1748838252]
+    
+    
+@admin.message(Admin(), (Command('newsletter')))
+async def newsletter(message: Message, state : FSMContext):
+    await state.set_state(st.Newsletter.message)
+    await message.answer("Введите сообщение для рассылки")
+    
+    
+@admin.message(st.Newsletter.message)
+async def newsletter_message(message : Message, state : FSMContext):
+    await message.send_copy()    
